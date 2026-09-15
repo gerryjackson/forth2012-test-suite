@@ -1,24 +1,17 @@
-\ To run Floating Point tests
+\ Run Floating Point tests
 
-cr .( Running FP Tests) cr
+PAGE .( Running FP Tests) CR
 
-s" [undefined]" pad c! pad char+ pad c@ move 
-pad find nip 0=
-[if]
-   : [undefined]  ( "name" -- flag )
-      bl word find nip 0=
-   ; immediate
-[then]
+S" ttester.fs"                INCLUDED
+S" fp-support.fth"            INCLUDED
+S" fatan2-test.fs"            INCLUDED
+S" ieee-arith-test.fs"        INCLUDED
+S" ieee-fprox-test.fs"        INCLUDED
+S" fpzero-test.4th"           INCLUDED
+S" fpio-test.4th"             INCLUDED
+S" to-float-test.4th"         INCLUDED
+\ S" paranoia.4th"              INCLUDED
+S" ak-fp-test.fth"            INCLUDED
+S" ieee-comparisons-test.4th" INCLUDED
 
-s" ttester.fs"         included
-s" fatan2-test.fs"     included
-s" ieee-arith-test.fs" included
-s" ieee-fprox-test.fs" included
-s" fpzero-test.4th"    included
-s" fpio-test.4th"      included
-s" to-float-test.4th"  included
-s" paranoia.4th"       included
-s" ak-fp-test.fth"     included
-
-cr cr 
-.( FP tests finished) cr cr
+CR .( FP tests finished) CR

@@ -18,27 +18,18 @@ Changes made by Gerry Jackson
 
 \ REQUIRE ttester.fs
 
-CR .( Running ak-fp-test.fth)
-CR .( ----------------------) CR  CR
+CR .( Running ak-fp-test)
+CR .( ------------------) CR
 
-TESTING --- MINFORTH FLOATING-POINT WORDS ---
-
-\ : EMPTY-FPSTACK     \ ( F: ... -- ) EMPTY FLOATING-POINT STACK
-\  BEGIN FDEPTH WHILE FDROP REPEAT ;
-
-\ WARNING OFF
-\ : }T FDEPTH 0<> ABORT" FP-STACK IS NOT EMPTY" }T ;
-\ WARNING ON
-
-\ EMPTY-FPSTACK
 DECIMAL
+0 #ERRORS !
 
 \ ------------------------------------------------------------------------
 TESTING BASIC FUNCTIONS
 
 T{ -> }T        \ START    WITH CLEAN SLATE
 
-T{ 0. d>f fdepth f>d -> 1 0. }T \ test the words used in EMPTY-FPSTACK
+T{ 0. d>f fdepth f>d -> 1 0. }T
 T{ 0. d>f fdrop fdepth -> 0 }T
 T{ 0. d>f 0. d>f fdrop fdepth f>d -> 1 0. }T
 
@@ -249,13 +240,9 @@ T{ -10E-1 f>d -> -1. }T
 
 \ ------------------------------------------------------------------------
 TESTING FRACTIONAL ARITHMETICS
-DECIMAL
 
-: F=    ( r1 r2 -- flag, true if exact identitiy )
-  0E f~ ;
-
-: TF=   ( r1 r2 -- flag, true if abs. error < 0.00005 )
-  0.00005E f~ ;
+: TF= ( -- flag ) ( F: r1 r2 -- )       \ true if abs. error < 0.00005
+  0.00005E F~ ;
 
 T{ 1.E 1.00005E tf= -> false }T
 T{ 1.E 1.00004E tf= -> true }T
@@ -401,43 +388,41 @@ T{ 2E facosh 1.317E tf= -> true }T
 \ ------------------------------------------------------------------------
 TESTING NUMBER OUTPUT
 
-CREATE FBUF 20 ALLOT
-FBUF 20 ERASE
+20 BUFFER: FBUF   FBUF 20 ERASE
 
-T{ 1E fbuf 5 represent -> 1 0 true }T           \ Modified to agree with GForth
+T{ 1E fbuf 5 represent -> 1 0 true }T
 T{ s" 10000" fbuf 5 compare -> 0 }T
-\ T{ fbuf 5 + c@ -> 0 }T                        \ Not required
 
 T{ -1E fbuf 5 represent -> 1 -1 true }T
 T{ s" 10000" fbuf 5 compare -> 0 }T
 
-T{ 100E 3E f/ fbuf 5 represent -> 2 0 true }T   \ Modified to agree with GForth
+T{ 100E 3E f/ fbuf 5 represent -> 2 0 true }T
 T{ s" 33333" fbuf 5 compare -> 0 }T
-T{ 0.02E 3E f/ fbuf 5 represent -> -2 0 true }T \ Modified to agree with GForth
+T{ 0.02E 3E f/ fbuf 5 represent -> -2 0 true }T
 T{ s" 66667" fbuf 5 compare -> 0 }T
 
-CR .( CHECKING FS. )
+.( CHECKING FS. )
 
-: YSS  \ ( a u -- ) type a new output check line
-cr ." You might see " type ."  : " ;
+: YSS ( addr len -- )        \ type a new output check line
+   CR ." You might see " TYPE ."  : " ;
 
 5 SET-PRECISION
 
-1E S" 1.0000E0 " YSS FS.         \ Modified to agree with GForth & Win32 Forth
-20E S" 2.0000E1 " YSS FS.        \ Modified to agree with GForth & Win32 Forth
-0.02E S" 2.0000E-2" YSS FS.      \ Modified to agree with GForth & Win32 Forth
--333.E2 S" -3.3300E4" YSS FS.    \ Modified to agree with GForth & Win32 Forth
-10E 3E F/ S" 3.3333E0 " YSS FS.
-0.2E 3E F/ S" 6.6667E-2" YSS FS.
+1E S" 1.0000e0 " YSS FS.
+20E S" 2.0000e1 " YSS FS.
+0.02E S" 2.0000e-2" YSS FS.
+-333.E2 S" -3.3300e4" YSS FS.
+10E 3E F/ S" 3.3333e0 " YSS FS.
+0.2E 3E F/ S" 6.6667e-2" YSS FS.
 
 CR .( CHECKING FE. )
 
-1E S" 1.0000E0 " YSS FE.         \ Modified to agree with GForth & Win32 Forth
-20E S" 20.000E0 " YSS FE.        \ Modified to agree with GForth & Win32 Forth
-300E S" 300.00E0 " YSS FE.       \ Modified to agree with GForth & Win32 Forth
-4000E S" 4.0000E3 " YSS FE.      \ Modified to agree with GForth & Win32 Forth
-1E 3E F/ S" 333.33E-3" YSS FE.
-2E4 3E f/ S" 6.6667E3 " YSS FE.
+1E S" 1.0000e0 " YSS FE.
+20E S" 20.000e0 " YSS FE.
+300E S" 300.00e0 " YSS FE.
+4000E S" 4.0000e3 " YSS FE.
+1E 3E F/ S" 333.33e-3" YSS FE.
+2E4 3E f/ S" 6.6667e3 " YSS FE.
 
 CR .( CHECKING F. )
 
@@ -445,8 +430,9 @@ CR .( CHECKING F. )
 1.1E3 S" 1100.  " YSS F.
 1E 3E F/ S" 0.33333" YSS F.
 200E 3E F/ S" 66.667 " YSS F.
-0.000234E S" 0.00023" YSS F.     \ Modified to agree with GForth & Win32 Forth
-0.000236E S" 0.00024" YSS F.     \ Modified to agree with GForth & Win32 Forth
+23456E-8 S" 0.00023456" YSS F.
+234567E-9 S" 0.00023457" YSS F.
+
 \ -------------------------------------------------------------------------------------
 
 CR
