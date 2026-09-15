@@ -1,11 +1,9 @@
-\ fpio-test.fs
-\
-\ Evaluate the floating point input/output number conversion of a 
-\ Forth system which uses IEEE floating point format.
+\ Evaluate the floating point input/output number conversion of a
+\ Forth system that uses IEEE floating point format.
 \
 \ Copyright (c) 2010, Krishna Myneni
 \
-\ Permission is granted to use this code for any purpose, 
+\ Permission is granted to use this code for any purpose,
 \ provided the copyright notice above is preserved.
 \
 \ Revisions:
@@ -19,11 +17,11 @@
 \ Notes:
 \   0. The "tests" performed by this module are intended to assess
 \      the behavior of fp number conversion for a Forth system.
-\      Failure of certain tests by a given Forth system does NOT 
+\      Failure of certain tests by a given Forth system does NOT
 \      imply that the system does not conform to any present Forth
-\      standard, e.g. Forth-94. 
+\      standard, e.g. Forth-94.
 
-\   1. Tests are valid only for systems which use IEEE floating point 
+\   1. Tests are valid only for systems which use IEEE floating point
 \      formats to represent fp numbers. "Round to nearest" mode
 \      is assumed (IEEE 754 "nearest ties to even" rounding mode).
 \
@@ -32,7 +30,7 @@
 \      excluding the exponent field, in order to run all of these
 \      tests.
 \
-\   3. Currently, only tests for floating point number input 
+\   3. Currently, only tests for floating point number input
 \      at single and and double precision are performed; need
 \      to add extended precision tests for those systems which
 \      support the 10 byte format. Also need to test >FLOAT
@@ -53,62 +51,59 @@
 \      http://www.exploringbinary.com/incorrectly-rounded-conversions-in-visual-c-plus-plus/
 \      May 28, 2010.
 
-CR .( Running fpio-test.4th)
-CR .( ---------------------)
+CR .( Running fpio-test)
+CR .( -----------------) CR
 
-CR .( FPIO-TEST         V1.1      01 Dec     2010 )
-BASE @
-[undefined] T{ [if] s" ttester" included [then]
+4 CONSTANT SINGLE_PREC
+8 CONSTANT DOUBLE_PREC
+1 FLOATS CONSTANT SYSTEM_PREC
 
 HEX
-  4  constant  SINGLE_PREC
-  8  constant  DOUBLE_PREC
-  A  constant  EXT_PREC
- 10  constant  QUAD_PREC
+0 #ERRORS !
 
-1 FLOATS constant SYSTEM_PREC
-
-\ The following definitions are taken from the reference implementation 
+\ The following definitions are taken from the reference implementation
 \ of the memory access words Rfd (v. 20100621), for Forth 200x.
 
-: B!    ( x addr --    ) SWAP FF AND SWAP C! ;
-: B@    (   addr -- x  ) C@ FF AND ;
-: BYTES CHARS ( n1 -- n2 ) ;
+: B! ( x addr --    )   SWAP FF AND SWAP C! ;
+: B@ ( addr -- x  )   C@ FF AND ;
+: BYTES ( n1 -- n2 )   CHARS ;
 
-: b@+ ( x1 addr1 -- x2 addr2 )  SWAP 8 LSHIFT OVER B@ + SWAP 1 BYTES + ;
-: b@- ( x1 addr1 -- x2 addr2 )  1 BYTES - DUP B@ ROT 8 LSHIFT + SWAP ;
+: B@+ ( x1 addr1 -- x2 addr2 )  SWAP 8 LSHIFT OVER B@ + SWAP 1 BYTES + ;
+: B@- ( x1 addr1 -- x2 addr2 )  1 BYTES - DUP B@ ROT 8 LSHIFT + SWAP ;
 
-: BE-L@ ( addr -- x )  0 SWAP  b@+ b@+ b@+ b@+    DROP ;
-: LE-L@ ( addr -- x )  0 SWAP 4 BYTES + b@- b@- b@- b@- DROP ;
+: BE-L@ ( addr -- x )   0 SWAP  B@+ B@+ B@+ B@+ DROP ;
+: LE-L@ ( addr -- x )   0 SWAP 4 BYTES + B@- B@- B@- B@- DROP ;
 
 1234 PAD !
 PAD B@ 34 = [IF]
 \ Little-endian systems
-: L@   ( a -- u ) LE-L@ ;
-: lDF@ ( a -- u ) L@ ;
-: uDF@ ( a -- u ) 4 BYTES + L@ ;
+: L@ ( a -- u )   LE-L@ ;
+: lDF@ ( a -- u )   L@ ;
+: uDF@ ( a -- u )   4 BYTES + L@ ;
+
 [ELSE]
 \ Big-endian systems
-: L@   ( a -- u ) BE-L@ ;
-: lDF@ ( a -- u ) 4 BYTES + L@ ;
-: uDF@ ( a -- u ) L@ ;
-[THEN] 
+: L@   ( a -- u )   BE-L@ ;
+: lDF@ ( a -- u )   4 BYTES + L@ ;
+: uDF@ ( a -- u )   L@ ;
+[THEN]
 
-: 2L@ dup uDF@ swap lDF@ ;
+: 2L@ ( addr -- x1 x2 )
+   DUP UDF@ SWAP LDF@ ;
 
-create r4   4 bytes allot
-create r8   8 bytes allot
+SFVARIABLE R4
+DFVARIABLE R8
 
-: !r ( a -- ) ( F: r -- ) fdup r4 sf! r8 df! ;
+: !R ( a -- ) ( F: r -- )   FDUP R4 SF!  R8 DF! ;
 
-: dec_t{  decimal t{ ;
-: hex_t{  hex     t{ ;
+: dec_t{ ( -- )   decimal t{ ;
+: hex_t{ ( -- )   hex t{ ;
 
 \ Section 1.
-cr
-TESTING Conversion of Exactly Representable Numbers
+
+TESTING CONVERSION OF EXACTLY REPRESENTABLE NUMBERS
 dec_t{  0.000000000000000000000000e0 !r -> }t
-hex_t{  r4 L@  ->  00000000 }t 
+hex_t{  r4 L@  ->  00000000 }t
 hex_t{  r8 2L@ ->  00000000 00000000 }t
 
 dec_t{  9.99999935045640392457461415399766451285519391957298315801212e-39 !r -> }t
@@ -220,11 +215,10 @@ hex_t{  r4 L@  ->  7cf0bdc2  }t
 hex_t{  r8 2L@ ->  479e17b8 40000000 }t
 
 \ Section 2.
-cr
 SYSTEM_PREC DOUBLE_PREC > [IF]
-.( System FP precision is not supported for the rounding tests. ) cr
+.( SYSTEM FP PRECISION IS NOT SUPPORTED FOR THE ROUNDING TESTS. ) CR
 [ELSE]
-TESTING Rounding of Numbers
+TESTING ROUNDING OF NUMBERS
 
 SYSTEM_PREC SINGLE_PREC = [IF]
 dec_t{  1.0e-10 !r -> }t
@@ -265,7 +259,8 @@ hex_t{  r4 L@  -> 3f800000 }t
 
 dec_t{  1.000000000000000111022302462515654042363166809082031251e+00 !r -> }t
 hex_t{  r4 L@  -> 3f800000 }t
-[ELSE]
+
+[ELSE]   \ Double-precision
 
 dec_t{  1.0e-10 !r -> }t
 hex_t{  r8 2L@ -> 3ddb7cdf d9d7bdbb }t
@@ -307,9 +302,9 @@ dec_t{  1.000000000000000111022302462515654042363166809082031251e+00 !r -> }t
 hex_t{  r8 2L@ -> 3ff00000 00000001 }t
 
 [THEN]
-
 [THEN]
-BASE !
 
-CR .( End of fpio-test.4th) CR
+DECIMAL
 
+.( #ERRORS: ) #errors @ . CR
+CR .( End of fpio-test) CR
